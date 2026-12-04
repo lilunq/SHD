@@ -6,7 +6,7 @@ import {
   CircleHelp, Cpu, Eye, Fan, Flame, Gauge, Layers3, Lightbulb, MapPin,
   Maximize2, MessageCircle, Mic, Minus, MoreHorizontal, Navigation, Network,
   PanelRightClose, Pause, Play, Plus, Radio, Scan, Search, Send, Settings2,
-  ShieldCheck, Snowflake, Sparkles, Thermometer, Waves, Wind, Zap, X
+  ShieldCheck, Snowflake, Sparkles, Thermometer, Waves, Wind, Zap, X, Users, BookOpen
 } from 'lucide-vue-next'
 
 const floors = [
@@ -142,7 +142,7 @@ function runScan() {
             <div class="panel-heading"><span><Radio :size="16"/> 数据图层</span><span class="tiny-muted">点击切换</span></div>
             <div class="layer-grid">
               <button v-for="(layer,i) in layerOptions" :key="layer" class="layer-chip" :class="{chosen:activeLayer===layer}" @click="selectLayer(layer)">
-                <span class="layer-symbol" :class="'symbol-'+i"><component :is="[Activity, Thermometer, UsersIcon, Zap, AlertTriangle][i] || Activity" :size="14"/></span>{{ layer }}
+                <span class="layer-symbol" :class="'symbol-'+i"><component :is="[Activity, Thermometer, Users, Zap, AlertTriangle][i] || Activity" :size="14"/></span>{{ layer }}
               </button>
             </div>
           </div>
@@ -203,7 +203,7 @@ function runScan() {
           <div class="stage-stats">
             <div class="stage-stat"><span class="stat-icon"><Building2 :size="15"/></span><div><small>当前空间设备</small><strong>{{ currentFloor.devices }} <em>台</em></strong></div></div>
             <div class="stage-stat"><span class="stat-icon"><Thermometer :size="15"/></span><div><small>环境综合状态</small><strong>24.6 <em>℃ · 舒适</em></strong></div></div>
-            <div class="stage-stat"><span class="stat-icon"><UsersIcon :size="15"/></span><div><small>实时客流密度</small><strong>0.68 <em>人/㎡</em></strong></div></div>
+            <div class="stage-stat"><span class="stat-icon"><Users :size="15"/></span><div><small>实时客流密度</small><strong>0.68 <em>人/㎡</em></strong></div></div>
             <div class="stage-stat"><span class="stat-icon"><Zap :size="15"/></span><div><small>当前空间能耗</small><strong>286.7 <em>kWh</em></strong></div></div>
             <div class="stage-stat ai-stat"><span class="stat-icon"><Sparkles :size="15"/></span><div><small>AI 空间洞察</small><strong>2 <em>项待关注</em></strong></div></div>
           </div>
@@ -280,7 +280,7 @@ function runScan() {
           <div class="core-services">
             <div><span class="service-icon violet"><Bot :size="16"/></span><strong>大模型引擎</strong><small>推理与编排</small></div>
             <div><span class="service-icon cyan"><Network :size="16"/></span><strong>站房本体</strong><small>实体与关系</small></div>
-            <div><span class="service-icon blue"><BookIcon :size="16"/></span><strong>知识库</strong><small>知识增强</small></div>
+            <div><span class="service-icon blue"><BookOpen :size="16"/></span><strong>知识库</strong><small>知识增强</small></div>
             <div><span class="service-icon green"><ShieldCheck :size="16"/></span><strong>安全策略</strong><small>权限与审计</small></div>
           </div>
         </div>
@@ -317,8 +317,3 @@ function runScan() {
   </div>
 </template>
 
-<script>
-const UsersIcon = { template: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>' }
-const BookIcon = { template: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' }
-export default { components: { UsersIcon, BookIcon } }
-</script>
