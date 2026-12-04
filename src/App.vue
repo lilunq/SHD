@@ -16,6 +16,7 @@ const floors = [
   { id: 'B1', name: '地下设备层', short: 'B1', devices: 264, alarm: 1, crowd: '低' },
 ]
 const activeFloor = ref('2F')
+const viewMode = ref('overview')
 const activeLayer = ref('综合态势')
 const selectedDevice = ref('AHU-2F-018')
 const showAssistant = ref(true)
@@ -58,10 +59,12 @@ const layerDescription = computed(() => ({
 }[activeLayer.value]))
 function selectFloor(id) {
   activeFloor.value = id
+  viewMode.value = 'floor'
   const first = devices.find(d => d.floor === id)
   if (first) selectedDevice.value = first.id
 }
 function selectLayer(layer) { activeLayer.value = layer }
+function backToOverview() { viewMode.value = 'overview' }
 function sendMessage() {
   const value = chatInput.value.trim()
   if (!value) return
@@ -104,7 +107,7 @@ function runScan() {
       </div>
     </header>
 
-    <main class="dashboard">
+    <main v-if="viewMode==='overview'" class="dashboard">
       <section class="hero-grid">
         <aside class="left-rail">
           <div class="panel status-panel">
@@ -287,6 +290,56 @@ function runScan() {
       </section>
     </main>
 
+    <main v-else class="floor-detail">
+      <div class="floor-detail-head">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> SPATIAL DETAIL / FLOOR INTELLIGENCE</div>
+          <div class="floor-title-row"><button class="back-button" @click="backToOverview"><ChevronLeft :size="15"/> 全站总览</button><h1>{{ currentFloor.name }} <span>{{ activeFloor }} · 楼层空间驾驶舱</span></h1></div>
+          <p>空间数据、设备状态与 AI 洞察已关联到当前楼层</p>
+        </div>
+        <div class="floor-switcher"><button v-for="floor in floors" :key="floor.id" :class="{active:activeFloor===floor.id}" @click="selectFloor(floor.id)">{{ floor.id }} <small>{{ floor.name }}</small></button></div>
+      </div>
+      <div class="floor-kpis">
+        <div><span><Building2 :size="15"/> 接入设备</span><strong>{{ currentFloor.devices }} <small>台</small></strong><em>在线率 99.6%</em></div>
+        <div><span><Thermometer :size="15"/> 环境温度</span><strong>24.6 <small>℃</small></strong><em class="good-text">舒适区间</em></div>
+        <div><span><Users :size="15"/> 实时客流</span><strong>1,284 <small>人</small></strong><em>密度 0.68 人/㎡</em></div>
+        <div><span><Zap :size="15"/> 当前能耗</span><strong>286.7 <small>kWh</small></strong><em class="good-text">较基线 ↓ 4.8%</em></div>
+        <div><span><AlertTriangle :size="15"/> 告警事件</span><strong class="warning-text">{{ currentFloor.alarm }} <small>项</small></strong><em>1 项待确认</em></div>
+      </div>
+      <div class="floor-workspace">
+        <section class="panel floor-map-panel">
+          <div class="panel-heading"><span><MapPin :size="16"/> 楼层空间态势图</span><div class="map-panel-tools"><span class="layer-current"><i></i>{{ activeLayer }}</span><button class="square-tool" @click="runScan" :class="{on:scanning}"><Scan :size="14"/></button><button class="square-tool" @click="showLabels=!showLabels"><Eye :size="14"/></button></div></div>
+          <div class="floor-map" :class="['map-layer-'+layerOptions.indexOf(activeLayer),{scanning}]">
+            <div class="map-grid"></div><div class="map-outline"><div class="map-hall hall-main"><span>候车大厅 / 主公共空间</span></div><div class="map-hall hall-west"><span>西侧候车区</span></div><div class="map-hall hall-east"><span>东侧商业区</span></div><div class="map-hall hall-south"><span>南侧通道</span></div><div class="map-corridor"></div></div>
+            <div v-if="activeLayer!=='综合态势'" class="map-heat"><i></i><i></i><i></i><i></i></div>
+            <button v-for="device in floorDevices" v-show="showLabels" :key="device.id" class="map-device" :class="[device.status,{active:selectedDevice===device.id}]" :style="{left:device.x+'%',top:device.y+'%'}" @click="locateDevice(device)"><span></span><small>{{ device.name }}</small></button>
+            <div class="map-scan" v-if="scanning"></div>
+            <div class="map-legend"><span><i class="legend-normal"></i>正常</span><span><i class="legend-warning"></i>关注</span><span><i class="legend-alarm"></i>故障</span></div>
+          </div>
+          <div class="map-layer-switch"><button v-for="layer in layerOptions" :key="layer" :class="{active:activeLayer===layer}" @click="selectLayer(layer)">{{ layer }}</button></div>
+        </section>
+        <aside class="floor-side-column">
+          <section class="panel floor-ai-panel">
+            <div class="panel-heading"><span><Sparkles :size="16"/> AI 空间洞察</span><span class="ai-tag">LIVE ANALYSIS</span></div>
+            <div class="floor-ai-summary"><span class="ai-orb"><Sparkles :size="19"/></span><div><strong>当前楼层运行总体平稳</strong><small>AI 已融合 BAS、环境、客流与能耗数据</small></div></div>
+            <div class="floor-ai-alert"><span class="alert-mark"><AlertTriangle :size="14"/></span><div><strong>发现 2 项值得关注的变化</strong><small>西侧环境温度偏高；局部客流密度上升</small></div></div>
+            <div class="floor-ai-alert purple-alert"><span class="alert-mark"><Network :size="14"/></span><div><strong>已触发多 Agent 联合分析</strong><small>能管 Agent 分析双因子，运维 Agent 核验关联设备</small></div></div>
+            <button class="full-action" @click="showAssistant=true">向东智询问当前楼层 <Sparkles :size="13"/></button>
+          </section>
+          <section class="panel floor-device-panel">
+            <div class="panel-heading"><span><Cpu :size="16"/> 设备状态列表</span><span class="tiny-muted">{{ floorDevices.length }} 个示例对象</span></div>
+            <button v-for="device in floorDevices" :key="device.id" class="floor-device-row" :class="{selected:selectedDevice===device.id}" @click="locateDevice(device)">
+              <span class="device-dot" :class="device.status"></span><span><strong>{{ device.name }}</strong><small>{{ device.id }} · {{ device.area }}</small></span><em :class="device.status">{{ device.status==='normal'?'正常':device.status==='warning'?'关注':'故障' }}</em>
+            </button>
+          </section>
+          <section class="panel floor-collab-mini">
+            <div class="panel-heading"><span><Network :size="15"/> Agent 协同状态</span><span class="live-label"><i></i> ACTIVE</span></div>
+            <div class="mini-agent-flow"><span class="mini-agent-node violet-node">系统</span><i></i><span class="mini-agent-node cyan-node">能管</span><i></i><span class="mini-agent-node blue-node">运维</span><i></i><span class="mini-agent-node ice-node">冷热源</span></div>
+            <small>候车大厅环境与能耗协同分析 · 进行中</small>
+          </section>
+        </aside>
+      </div>
+    </main>
     <button class="assistant-fab" :class="{expanded:assistantExpanded}" @click="showAssistant=!showAssistant">
       <span class="fab-orbit"><Sparkles :size="21"/></span><span class="fab-text"><strong>东智</strong><small>AI 智慧助手</small></span><i class="fab-live"></i>
     </button>
