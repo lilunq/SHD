@@ -85,25 +85,10 @@ function runScan() {
 
 <template>
   <div class="app-shell">
-    <header class="topbar">
+    <header class="topbar topbar-centered">
       <div class="brand-lockup">
-        <div class="brand-mark"><Building2 :size="19" /></div>
-        <div>
-          <div class="brand-name">上海东站 <span>SMART BASE</span></div>
-          <div class="brand-sub">BAS · AI DIGITAL TWIN PLATFORM</div>
-        </div>
-      </div>
-      <nav class="main-nav">
-        <button class="nav-item active"><Layers3 :size="15"/> 智慧底座</button>
-        <button class="nav-item"><Building2 :size="15"/> 空间孪生</button>
-        <button class="nav-item"><Network :size="15"/> Agent 协同</button>
-        <button class="nav-item"><Activity :size="15"/> 运行态势</button>
-      </nav>
-      <div class="top-actions">
-        <div class="live-indicator"><i></i> BAS 实时连接</div>
-        <button class="icon-button" title="告警"><Bell :size="17"/><b class="notify-dot"></b></button>
-        <button class="icon-button"><Settings2 :size="17"/></button>
-        <div class="time-block"><strong>{{ currentTime.slice(11) }}</strong><small>2026.12.04 · 星期五</small></div>
+        <div class="brand-name">上海东站 · 智慧底座</div>
+        <div class="brand-sub">BAS · AI DIGITAL TWIN PLATFORM</div>
       </div>
     </header>
 
@@ -112,20 +97,30 @@ function runScan() {
         <aside class="left-rail">
           <div class="panel status-panel">
             <div class="panel-heading"><span><ShieldCheck :size="16"/> 全站运行态势</span><button class="more-btn"><MoreHorizontal :size="17"/></button></div>
-            <div class="health-overview">
-              <div class="health-ring"><div><strong>98.6</strong><small>综合健康指数</small></div></div>
-              <div class="health-copy"><span class="status-pill good"><i></i> 运行平稳</span><strong>全域运行状态良好</strong><small>AI 持续感知中 · 14:58 更新</small></div>
+            <div class="health-overview health-overview-visual">
+              <div class="health-gauge">
+                <svg viewBox="0 0 132 88" role="img" aria-label="全站健康指数 98.6 分">
+                  <path class="gauge-track" d="M 13 75 A 53 53 0 0 1 119 75" />
+                  <path class="gauge-value" d="M 13 75 A 53 53 0 0 1 119 75" />
+                  <circle class="gauge-glow" cx="119" cy="75" r="3.5"/>
+                </svg>
+                <div class="gauge-number"><strong>98.6</strong><small>分</small></div>
+              </div>
+              <div class="health-copy">
+                <strong class="health-good-title">运行良好</strong>
+                <span>各项指标正常</span>
+                <small>暂无重大风险</small>
+              </div>
             </div>
-            <div class="metric-grid">
-              <div class="metric"><span>实时接入点位</span><strong>15,828<small> 个</small></strong><em class="up">在线 99.8%</em></div>
-              <div class="metric"><span>设备运行</span><strong>2,864<small> 台</small></strong><em>异常 07 台</em></div>
-              <div class="metric"><span>今日客流</span><strong>13,841<small> 人</small></strong><em class="up">实时流量 492 人</em></div>
-              <div class="metric"><span>今日综合能耗</span><strong>117.24<small> MWh</small></strong><em class="up">较基线 ↓ 6.2%</em></div>
+            <div class="health-trend">
+              <svg viewBox="0 0 300 66" preserveAspectRatio="none" role="img" aria-label="全站健康指数趋势">
+                <defs><linearGradient id="healthTrendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#16c9e7" stop-opacity=".42"/><stop offset="100%" stop-color="#16c9e7" stop-opacity="0"/></linearGradient></defs>
+                <path class="trend-area" d="M 2 42 L 28 37 L 52 40 L 77 31 L 103 28 L 128 34 L 151 26 L 177 20 L 202 24 L 226 13 L 251 10 L 276 4 L 298 7 L 298 66 L 2 66 Z"/>
+                <path class="trend-line" d="M 2 42 L 28 37 L 52 40 L 77 31 L 103 28 L 128 34 L 151 26 L 177 20 L 202 24 L 226 13 L 251 10 L 276 4 L 298 7"/>
+                <g class="trend-points"><circle cx="2" cy="42" r="2.5"/><circle cx="28" cy="37" r="2.5"/><circle cx="52" cy="40" r="2.5"/><circle cx="77" cy="31" r="2.5"/><circle cx="103" cy="28" r="2.5"/><circle cx="128" cy="34" r="2.5"/><circle cx="151" cy="26" r="2.5"/><circle cx="177" cy="20" r="2.5"/><circle cx="202" cy="24" r="2.5"/><circle cx="226" cy="13" r="2.5"/><circle cx="251" cy="10" r="2.5"/><circle cx="276" cy="4" r="2.5"/><circle cx="298" cy="7" r="2.5"/></g>
+              </svg>
+              <div class="trend-times"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
             </div>
-            <div class="panel-divider"></div>
-            <div class="mini-section-title">AI 全域洞察 <span class="ai-tag"><Sparkles :size="11"/> LIVE</span></div>
-            <div class="insight-row"><span class="insight-icon purple"><Sparkles :size="14"/></span><div><strong>识别 3 项值得关注的变化</strong><small>2 项环境偏差 · 1 项设备异常</small></div><ChevronRight :size="15"/></div>
-            <div class="insight-row"><span class="insight-icon cyan"><Waves :size="14"/></span><div><strong>客流与环境双因子分析完成</strong><small>候车大厅局部负荷存在优化空间</small></div><ChevronRight :size="15"/></div>
           </div>
 
           <div class="panel floor-panel">
@@ -214,11 +209,12 @@ function runScan() {
 
         <aside class="right-rail">
           <div class="panel agent-panel">
-            <div class="panel-heading"><span><Network :size="16"/> Agent 智能协同</span><span class="live-label"><i></i> 4 AGENTS ONLINE</span></div>
+            <div class="panel-heading"><span><Network :size="16"/> 智慧底座</span><span class="live-label"><i></i> AI CORE ONLINE</span></div>
             <div class="agent-orbit">
               <div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div>
               <div class="orbit-core"><Sparkles :size="22"/><strong>智慧底座</strong><small>BASE AGENT</small></div>
-              <div class="orbit-node node-system"><Network :size="15"/><small>系统</small></div>
+              <div class="orbit-node node-system"><Network :size="15"/><small>系统Agent</small></div>
+              <div class="base-support-nodes"><span><BookOpen :size="11"/>知识库</span><span><Layers3 :size="11"/>本体模型</span></div>
               <div class="orbit-node node-energy"><Zap :size="15"/><small>能管</small></div>
               <div class="orbit-node node-ops"><Activity :size="15"/><small>运维</small></div>
               <div class="orbit-node node-hvac"><Snowflake :size="15"/><small>冷热源</small></div>
