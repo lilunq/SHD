@@ -84,8 +84,8 @@ function runScan() {
 </script>
 
 <template>
-  <div class="app-shell">
-    <header class="topbar topbar-centered">
+  <div class="app-shell" :class="{ 'overview-background': viewMode==='overview' }">
+    <header v-if="viewMode!=='overview'" class="topbar topbar-centered">
       <div class="brand-lockup">
         <div class="brand-name">上海东站 · 智慧底座</div>
         <div class="brand-sub">BAS · AI DIGITAL TWIN PLATFORM</div>
@@ -147,64 +147,7 @@ function runScan() {
         </aside>
 
         <section class="center-stage">
-          <div class="stage-head">
-            <div><div class="eyebrow"><span class="eyebrow-line"></span> DIGITAL TWIN / SPATIAL COMMAND</div><h1>上海东站 <span>数字孪生空间</span></h1></div>
-            <div class="stage-head-actions">
-              <span class="layer-current"><i></i>{{ activeLayer }}</span>
-              <button class="square-tool" @click="showLabels=!showLabels" :class="{on:showLabels}" title="设备标签"><MapPin :size="15"/></button>
-              <button class="square-tool" @click="exploded=!exploded" :class="{on:exploded}" title="楼层剖切"><Layers3 :size="15"/></button>
-              <button class="square-tool" @click="runScan" :class="{on:scanning}" title="AI 扫描"><Scan :size="15"/></button>
-              <button class="square-tool"><Maximize2 :size="15"/></button>
-            </div>
-          </div>
-
-          <div class="stage-canvas" :class="['layer-'+layerOptions.indexOf(activeLayer),{scanning}]">
-            <div class="canvas-grid"></div>
-            <div class="canvas-glow"></div>
-            <div class="axis-label axis-x">X / 站房东西向</div><div class="axis-label axis-y">Y / 站房南北向</div>
-            <div class="space-caption"><span class="pulse-dot"></span> LIVE SPATIAL DATA <small>空间数据已同步</small></div>
-            <div class="floor-stack" :class="{exploded}">
-              <div class="floor-slab slab-3f" :class="{active:activeFloor==='3F'}" @click="selectFloor('3F')">
-                <div class="slab-top"><div class="roof-ridge"></div><div class="roof-wing"></div><div class="roof-window"></div><span class="slab-name">3F · 高架候车层</span></div>
-                <span class="slab-edge"></span>
-              </div>
-              <div class="floor-slab slab-2f" :class="{active:activeFloor==='2F'}" @click="selectFloor('2F')">
-                <div class="slab-top"><div class="hall-core"></div><div class="hall-wing left"></div><div class="hall-wing right"></div><div class="hall-glass"></div><span class="slab-name">2F · 候车大厅层</span></div><span class="slab-edge"></span>
-              </div>
-              <div class="floor-slab slab-1f" :class="{active:activeFloor==='1F'}" @click="selectFloor('1F')">
-                <div class="slab-top"><div class="platform-roof"></div><div class="platform-line"></div><span class="slab-name">1F · 站台 / 到达层</span></div><span class="slab-edge"></span>
-              </div>
-              <div class="floor-slab slab-b1" :class="{active:activeFloor==='B1'}" @click="selectFloor('B1')">
-                <div class="slab-top"><div class="basement-block"></div><div class="basement-pipes"></div><span class="slab-name">B1 · 地下设备层</span></div><span class="slab-edge"></span>
-              </div>
-            </div>
-
-            <div v-if="activeLayer!=='综合态势'" class="heatmap-overlay">
-              <div class="heat-blob heat-a"></div><div class="heat-blob heat-b"></div><div class="heat-blob heat-c"></div>
-              <div class="heat-legend"><strong>{{ activeLayer }}</strong><span><i class="heat-cool"></i>低 <i class="heat-mid"></i>中 <i class="heat-hot"></i>高</span></div>
-            </div>
-            <button v-for="device in floorDevices" v-show="showLabels" :key="device.id" class="device-pin" :class="[device.status,{focused:selectedDevice===device.id}]" :style="{left:device.x+'%',top:device.y+'%'}" @click.stop="locateDevice(device)">
-              <span class="pin-pulse"></span><span class="pin-core"></span><span class="pin-label">{{ device.name }}</span>
-            </button>
-            <div class="scan-plane" v-if="scanning"><div class="scan-line"></div><span>AI SPATIAL SCANNING</span></div>
-            <div class="stage-controls">
-              <button @click="exploded=!exploded"><Layers3 :size="14"/> {{ exploded?'收拢楼层':'分层剖切' }}</button>
-              <button @click="showLabels=!showLabels"><Eye :size="14"/> {{ showLabels?'隐藏标注':'显示设备' }}</button>
-            </div>
-            <div class="stage-floor-control">
-              <button v-for="floor in floors" :key="floor.id" :class="{active:activeFloor===floor.id}" @click="selectFloor(floor.id)">{{ floor.id }}</button>
-            </div>
-            <div class="north-indicator">N <Navigation :size="16"/></div>
-            <div class="stage-bottom-caption"><span>{{ currentFloor.name }}</span><i></i>{{ layerDescription }}</div>
-          </div>
-
-          <div class="stage-stats">
-            <div class="stage-stat"><span class="stat-icon"><Building2 :size="15"/></span><div><small>当前空间设备</small><strong>{{ currentFloor.devices }} <em>台</em></strong></div></div>
-            <div class="stage-stat"><span class="stat-icon"><Thermometer :size="15"/></span><div><small>环境综合状态</small><strong>24.6 <em>℃ · 舒适</em></strong></div></div>
-            <div class="stage-stat"><span class="stat-icon"><Users :size="15"/></span><div><small>实时客流密度</small><strong>0.68 <em>人/㎡</em></strong></div></div>
-            <div class="stage-stat"><span class="stat-icon"><Zap :size="15"/></span><div><small>当前空间能耗</small><strong>286.7 <em>kWh</em></strong></div></div>
-            <div class="stage-stat ai-stat"><span class="stat-icon"><Sparkles :size="15"/></span><div><small>AI 空间洞察</small><strong>2 <em>项待关注</em></strong></div></div>
-          </div>
+          <div class="twin-background-spacer" aria-hidden="true"></div>
         </section>
 
         <aside class="right-rail">
